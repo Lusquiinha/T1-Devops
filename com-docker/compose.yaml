@@ -1,0 +1,45 @@
+services:
+  nest-app:
+    build:
+      context: ./back-consultoria
+      dockerfile: Dockerfile
+    # ports:
+    #   - "3000:3000"
+    depends_on:
+      - postgres_db
+    networks:
+      - database
+      - backend
+    env_file:
+      - ./back-consultoria/.env
+
+  front-app:
+    build:
+      context: ./front-consultoria
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    networks:
+      - backend
+    env_file:
+      - ./front-consultoria/.env
+
+  postgres_db:
+    image: postgres:16
+    env_file:
+      - ./back-consultoria/.env
+    # ports:
+    #   - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - database
+
+networks:
+  database:
+    driver: bridge
+  backend:
+    driver: bridge
+
+volumes:
+  postgres_data:
